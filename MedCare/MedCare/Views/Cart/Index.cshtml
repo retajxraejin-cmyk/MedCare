@@ -1,0 +1,96 @@
+﻿@model IEnumerable<MedCare.Models.CartItem>
+
+<div class="container mt-4" dir="rtl">
+    <h2 class="text-primary fw-bold mb-4 text-end">سلة التسوق الخاصة بك 🛒</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success text-end">@TempData["Success"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info p-4 text-center shadow-sm rounded-3">
+            <h5 class="fw-bold">سلة التسوق فارغة حالياً!</h5>
+            <p class="text-muted">لم تقم بإضافة أي أدوية بعد.</p>
+            <a asp-controller="Medicine" asp-action="Index" class="btn btn-primary mt-2 px-4">تصفح الأدوية واشترِ الآن</a>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+            <table class="table align-middle bg-white mb-0 text-end">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-center">الإجراء</th>
+                        <th>الإجمالي الفرعي</th>
+                        <th>الكمية المطلوبة</th>
+                        <th>السعر المفرد</th>
+                        <th>اسم الدواء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <span class="text-danger" style="cursor:pointer;">❌</span>
+                            </td>
+                            <td class="text-success fw-bold">@((item.Medicine != null ? item.Medicine.Price * item.Quantity : 0)) $</td>
+                            <td><span class="badge bg-secondary p-2 fs-6">@item.Quantity</span></td>
+                            <td>@item.Medicine?.Price $</td>
+                            <td class="fw-bold text-secondary">@item.Medicine?.Name</td>
+                        </tr>
+                    }
+                </tbody>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <form asp-controller="Cart" asp-action="RemoveFromCart" method="post" style="display:inline;">
+                                    <input type="hidden" name="medicineId" value="@item.MedicineId" />
+                                    <button type="submit" class="btn btn-link text-danger p-0 border-0 fs-5" style="text-decoration: none;" title="حذف الدواء">
+                                        ❌
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td class="text-success fw-bold">@((item.Medicine != null ? item.Medicine.Price * item.Quantity : 0)) $</td>
+
+                            <td>
+                                <div class="d-flex justify-content-end align-items-center gap-2" dir="ltr">
+                                    <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" style="display:inline;">
+                                        <input type="hidden" name="medicineId" value="@item.MedicineId" />
+                                        <input type="hidden" name="operation" value="decrease" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary fw-bold px-2">-</button>
+                                    </form>
+
+                                    <span class="badge bg-secondary p-2 fs-6 mx-1" style="min-width: 40px;">@item.Quantity</span>
+
+                                    <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" style="display:inline;">
+                                        <input type="hidden" name="medicineId" value="@item.MedicineId" />
+                                        <input type="hidden" name="operation" value="increase" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary fw-bold px-2">+</button>
+                                    </form>
+                                </div>
+                            </td>
+
+                            <td>@item.Medicine?.Price $</td>
+
+                            <td class="fw-bold text-secondary">@item.Medicine?.Name</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4 p-4 bg-light rounded-3 shadow-sm" dir="ltr">
+            <form asp-controller="Cart" asp-action="Checkout" method="post">
+                <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm fw-bold">تأكيد الشراء وإصدار الفاتورة 💳</button>
+            </form>
+            <h4 class="fw-bold mb-0 text-dark">المجموع الكلي: <span class="text-success">@Model.Sum(i => i.Medicine != null ? i.Medicine.Price * i.Quantity : 0) $</span></h4>
+        </div>
+    }
+</div>

@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container mt-5">
+    <div class="p-5 mb-4 bg-light rounded-3 shadow text-center position-relative" style="border-left: 10px solid #0d6efd; background: linear-gradient(135deg, #ffffff 0%, #f1f7ff 100%);">
+        <div class="container-fluid py-5">
+            <h1 class="display-4 fw-bold text-primary mb-3">Welcome to MedCare Pharmacy</h1>
+            <p class="fs-4 text-muted">صيدليتك الرقمية المتكاملة - نوفر لك رعاية صحية ذكية، سريعة وآمنة في أي وقت ومن أي مكان.</p>
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+                <a asp-controller="Medicine" asp-action="Index" class="btn btn-primary btn-lg px-5 shadow-sm">View Medicines <i class="bi bi-capsule-capsule"></i></a>
+                <a href="/Medicine?searchString=" class="btn btn-outline-secondary btn-lg px-4">Search Medicine <i class="bi bi-search"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-6 mx-auto">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body text-center p-4">
+                    <h5 class="card-title fw-bold text-secondary mb-3">بوابة الحسابات والأمان</h5>
+
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <div class="alert alert-success py-2">مرحباً بك! أنت مسجل الدخول الآن كـ: <strong>@User.Identity.Name</strong></div>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <span class="badge bg-danger mb-3 p-2 fs-6">صلاحية الحساب: مدير النظام (Admin)</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info text-white mb-3 p-2 fs-6">صلاحية الحساب: زبون (Customer)</span>
+                        }
+                        <br />
+                        <a asp-controller="Account" asp-action="Logout" class="btn btn-danger w-100 mt-2 shadow-sm">تسجيل الخروج (Logout)</a>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning py-2">أنت تتصفح الموقع كـ (زائر حالياً) لا يمكنك التعديل أو الحذف.</div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-center mt-3">
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-success px-4 me-md-2">Login</a>
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary px-4">Register</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
